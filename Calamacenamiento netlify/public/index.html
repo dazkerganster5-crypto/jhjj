@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Calamacenamiento Netlify</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Version Netlify</p>
+          <h1>Guarda archivos, videos y carpetas por secciones.</h1>
+          <p class="hero-text">
+            Esta version funciona con frontend estatico y API serverless. Puedes crear carpetas
+            personalizadas, subir archivos a cada seccion y mantener un limite logico total de 50 GB.
+          </p>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-card">
+            <span class="stat-label">Capacidad logica</span>
+            <strong class="stat-value">50 GB</strong>
+            <span class="stat-note">Controlada desde la app</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Guardado interno</span>
+            <strong class="stat-value">Oculto</strong>
+            <span class="stat-note">Namespace privado no visible en la web</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="panel panel-upload">
+          <div class="panel-heading">
+            <div>
+              <p class="panel-kicker">Subida</p>
+              <h2>Subir archivos o carpetas</h2>
+            </div>
+            <button id="refreshButton" class="button ghost">Actualizar</button>
+          </div>
+
+          <div class="status-grid">
+            <article class="status-card">
+              <span class="status-label">Espacio usado</span>
+              <strong id="usedSpace">0 B</strong>
+            </article>
+            <article class="status-card">
+              <span class="status-label">Espacio libre</span>
+              <strong id="freeSpace">50 GB</strong>
+            </article>
+            <article class="status-card">
+              <span class="status-label">Elementos</span>
+              <strong id="itemCount">0</strong>
+            </article>
+          </div>
+
+          <div class="usage-panel">
+            <div class="usage-copy">
+              <span>Uso actual</span>
+              <strong id="usageText">0% del limite utilizado</strong>
+            </div>
+            <div class="usage-bar" aria-hidden="true">
+              <div id="usageFill" class="usage-fill"></div>
+            </div>
+          </div>
+
+          <div class="target-grid">
+            <article class="field-card">
+              <span class="field-label">Boton rapido</span>
+              <button id="pickAnythingButton" class="button accent wide">Subir archivos o lo que sea</button>
+              <span class="field-help">Abre el selector para videos, documentos, instaladores y mas.</span>
+            </article>
+
+            <article class="field-card">
+              <span class="field-label">Guardar en</span>
+              <select id="uploadFolderSelect" class="select-field">
+                <option value="">General</option>
+              </select>
+              <span class="field-help">Elige la seccion donde se guardara la seleccion.</span>
+            </article>
+          </div>
+
+          <div class="actions">
+            <button id="pickFilesButton" class="button">Agregar archivos</button>
+            <button id="pickFoldersButton" class="button secondary">Agregar carpeta del PC</button>
+            <button id="uploadButton" class="button strong" disabled>Guardar seleccion</button>
+          </div>
+
+          <input id="filePicker" type="file" multiple hidden />
+          <input id="folderPicker" type="file" multiple webkitdirectory directory hidden />
+
+          <div class="selection-box">
+            <div class="selection-header">
+              <div>
+                <p class="panel-kicker">Cola</p>
+                <h3>Archivos listos para subir</h3>
+              </div>
+              <div class="selection-summary">
+                <strong id="selectionCount">0 archivos</strong>
+                <span id="selectionSize">0 B</span>
+              </div>
+            </div>
+
+            <div class="selection-target">
+              <span>Destino actual</span>
+              <strong id="selectionTarget">General</strong>
+            </div>
+
+            <div id="selectionNotice" class="notice">Todavia no has seleccionado archivos o carpetas.</div>
+            <ul id="selectionList" class="selection-list"></ul>
+
+            <div class="progress-block hidden" id="progressBlock">
+              <div class="progress-copy">
+                <strong id="progressLabel">Preparando subida...</strong>
+                <span id="progressMeta">0 / 0</span>
+              </div>
+              <div class="progress-bar" aria-hidden="true">
+                <div id="progressFill" class="progress-fill"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="message" class="message hidden"></div>
+        </section>
+
+        <section class="panel panel-folders">
+          <div class="panel-heading">
+            <div>
+              <p class="panel-kicker">Secciones</p>
+              <h2>Carpetas personalizadas</h2>
+            </div>
+            <span class="panel-note">Crea una carpeta y usala como destino de guardado.</span>
+          </div>
+
+          <div class="folder-form">
+            <input
+              id="folderNameInput"
+              class="input-field"
+              type="text"
+              maxlength="60"
+              placeholder="Ejemplo: Peliculas, Trabajo, Fotos"
+            />
+            <button id="createFolderButton" class="button accent">Crear carpeta</button>
+          </div>
+
+          <div id="foldersEmpty" class="notice">
+            Aun no tienes carpetas personalizadas. Cuando crees una, aparecera aqui como seccion separada.
+          </div>
+
+          <div id="folderList" class="folder-list"></div>
+        </section>
+
+        <section class="panel panel-library">
+          <div class="panel-heading">
+            <div>
+              <p class="panel-kicker">Biblioteca</p>
+              <h2 id="libraryTitle">Contenido de General</h2>
+            </div>
+            <span id="libraryNote" class="panel-note">Filtra por seccion para ver tus carpetas por separado.</span>
+          </div>
+
+          <div class="section-banner">
+            <span class="section-label">Seccion activa</span>
+            <strong id="activeSectionTitle">General</strong>
+            <span id="activeSectionMeta">Todo lo que subas aqui se vera en esta tabla.</span>
+          </div>
+
+          <div id="emptyState" class="empty-state">
+            No hay elementos guardados en esta seccion.
+          </div>
+
+          <div class="table-wrap">
+            <table id="itemsTable" class="items-table hidden">
+              <thead>
+                <tr>
+                  <th>Nombre</th>
+                  <th>Ruta</th>
+                  <th>Tamano</th>
+                  <th>Tipo</th>
+                  <th>Fecha</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="itemsBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel panel-preview">
+          <div class="panel-heading">
+            <div>
+              <p class="panel-kicker">Vista previa</p>
+              <h2>Videos compatibles</h2>
+            </div>
+            <button id="closePreviewButton" class="button ghost small hidden">Cerrar vista</button>
+          </div>
+
+          <div id="previewEmpty" class="empty-state">
+            Selecciona un video guardado para verlo aqui.
+          </div>
+
+          <div id="previewBox" class="preview-box hidden">
+            <div class="preview-copy">
+              <strong id="previewTitle">Sin seleccion</strong>
+              <span id="previewMeta">La vista previa depende del soporte del navegador.</span>
+            </div>
+            <video id="previewVideo" controls preload="metadata"></video>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="/app.js" defer></script>
+  </body>
+</html>

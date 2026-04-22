@@ -1,0 +1,19 @@
+{
+  "name": "calamacenamiento-netlify",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "netlify dev",
+    "build": "echo \"No build step required\"",
+    "start": "netlify dev",
+    "deploy": "netlify deploy --build",
+    "deploy:prod": "netlify deploy --build --prod"
+  },
+  "dependencies": {
+    "@netlify/blobs": "latest"
+  },
+  "devDependencies": {
+    "netlify-cli": "latest"
+  }
+}
